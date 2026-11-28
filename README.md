@@ -1,3 +1,12 @@
+<p align="center">
+  <img src="docs/imagens/dashboard.png" alt="Dashboard do Gestor de Despesas" width="1000">
+</p>
+
+<p align="center">
+  <img src="docs/imagens/movimentos.png" alt="Dashboard de Movimentos do Gestor de Despesas" width="1000">
+</p>
+
+
 # 💰 Gestor de Despesas
 
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
