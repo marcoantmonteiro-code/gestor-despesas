@@ -1,7 +1,6 @@
 const API = 'api';
 const eur = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' });
 const meses = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
-
 const state = {
   ano: new Date().getFullYear(),
   mes: new Date().getMonth() + 1,
@@ -11,9 +10,7 @@ const state = {
   chartCategorias: null,
   chartEvolucao: null,
 };
-
 const $ = (id) => document.getElementById(id);
-
 function escapeHtml(value) {
   return String(value ?? '')
     .replaceAll('&', '&amp;')
@@ -22,7 +19,6 @@ function escapeHtml(value) {
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#039;');
 }
-
 async function api(url, options = {}) {
   const resposta = await fetch(url, {
     headers: { 'Content-Type': 'application/json' },
@@ -34,7 +30,6 @@ async function api(url, options = {}) {
   }
   return dados;
 }
-
 function toast(mensagem, erro = false) {
   const el = $('toast');
   el.textContent = mensagem;
@@ -42,7 +37,6 @@ function toast(mensagem, erro = false) {
   clearTimeout(toast.timer);
   toast.timer = setTimeout(() => el.classList.add('hidden'), 3000);
 }
-
 function preencherSeletores() {
   const seletorMes = $('seletor-mes');
   const seletorAno = $('seletor-ano');
@@ -53,14 +47,12 @@ function preencherSeletores() {
   seletorMes.value = state.mes;
   seletorAno.value = state.ano;
 }
-
 function preencherCategoriasSelect() {
   const select = $('movimento-categoria');
   select.innerHTML = '<option value="">Sem categoria</option>' +
     state.categorias.filter((c) => Number(c.ativo) === 1)
       .map((c) => `<option value="${c.id}">${escapeHtml(c.nome)}</option>`).join('');
 }
-
 function renderKpis() {
   const r = state.resumo;
   if (!r) return;
@@ -71,11 +63,9 @@ function renderKpis() {
   $('kpi-media').textContent = eur.format(r.media_diaria);
   $('kpi-desvio').textContent = eur.format(r.desvio_padrao);
 }
-
 function renderGraficos() {
   const r = state.resumo;
   if (!r) return;
-
   state.chartCategorias?.destroy();
   state.chartCategorias = new Chart($('chart-categorias'), {
     type: 'doughnut',
@@ -93,33 +83,18 @@ function renderGraficos() {
       cutout: '65%',
       plugins: {
         legend: { position: 'bottom', labels: { boxWidth: 10, usePointStyle: true } },
-        tooltip: {
-          callbacks: {
-            label: (ctx) => `${ctx.label}: ${eur.format(ctx.raw)}`,
-          },
-        },
+        tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${eur.format(ctx.raw)}` } },
       },
     },
   });
-
   state.chartEvolucao?.destroy();
   state.chartEvolucao = new Chart($('chart-evolucao'), {
     type: 'bar',
     data: {
       labels: meses.map((m) => m.slice(0, 3)),
       datasets: [
-        {
-          label: 'Entradas',
-          data: r.evolucao.map((m) => m.entradas),
-          backgroundColor: '#10b981',
-          borderRadius: 4,
-        },
-        {
-          label: 'Saídas',
-          data: r.evolucao.map((m) => m.saidas),
-          backgroundColor: '#f43f5e',
-          borderRadius: 4,
-        },
+        { label: 'Entradas', data: r.evolucao.map((m) => m.entradas), backgroundColor: '#10b981', borderRadius: 4 },
+        { label: 'Saídas', data: r.evolucao.map((m) => m.saidas), backgroundColor: '#f43f5e', borderRadius: 4 },
       ],
     },
     options: {
@@ -136,20 +111,21 @@ function renderGraficos() {
     },
   });
 }
-
 function renderMovimentos() {
   const tbody = $('tabela-movimentos');
   const vazio = $('tabela-vazia');
   const filtro = $('filtro-texto').value.trim().toLowerCase();
   const tipo = $('filtro-tipo').value;
-
   const lista = state.movimentos.filter((m) => {
-    const okTexto = !filtro || m.descricao.toLowerCase().includes(filtro);
+    // categoria_nome pode ser null quando o movimento não tem categoria.
+    const descricao = String(m.descricao ?? '').toLowerCase();
+    const categoria = String(m.categoria_nome ?? '').toLowerCase();
+    const okTexto = !filtro || descricao.includes(filtro) || categoria.includes(filtro);
     const okTipo = !tipo || m.tipo === tipo;
     return okTexto && okTipo;
   });
-
   vazio.classList.toggle('hidden', lista.length > 0);
+  vazio.textContent = 'Não existem movimentos correspondentes aos filtros selecionados.';
   tbody.innerHTML = lista.map((m) => {
     const entrada = m.tipo === 'entrada';
     const data = new Date(m.data + 'T00:00:00').toLocaleDateString('pt-PT');
@@ -177,8 +153,19 @@ function renderMovimentos() {
         </td>
       </tr>`;
   }).join('');
-}
 
+  // Somar em cêntimos reduz erros de arredondamento com valores monetários.
+  const totalCentimos = lista.reduce((soma, m) => {
+    const centimos = Math.round(Number(m.valor) * 100);
+    return soma + (m.tipo === 'saida' ? -centimos : centimos);
+  }, 0);
+  const total = totalCentimos / 100;
+  const totalEl = $('total-movimentos');
+  totalEl.textContent = eur.format(total);
+  totalEl.className = `px-5 py-3 text-right font-semibold whitespace-nowrap ${
+    total > 0 ? 'text-emerald-600' : total < 0 ? 'text-rose-600' : 'text-zinc-600'
+  }`;
+}
 function renderCategorias() {
   const lista = $('lista-categorias');
   lista.innerHTML = state.categorias.map((c) => `
@@ -201,7 +188,6 @@ function renderCategorias() {
       </div>
     </div>`).join('');
 }
-
 async function carregarTudo() {
   try {
     const query = `?ano=${state.ano}&mes=${state.mes}`;
@@ -222,15 +208,12 @@ async function carregarTudo() {
     toast(erro.message, true);
   }
 }
-
 function abrirModal(id) {
   $(id).classList.remove('hidden');
 }
-
 function fecharModal(id) {
   $(id).classList.add('hidden');
 }
-
 function abrirMovimento(movimento = null) {
   $('form-movimento').reset();
   $('movimento-id').value = movimento?.id || '';
@@ -242,7 +225,6 @@ function abrirMovimento(movimento = null) {
   $('movimento-categoria').value = movimento?.categoria_id || '';
   abrirModal('modal-movimento');
 }
-
 function abrirCategoria(categoria = null) {
   $('form-categoria').reset();
   $('categoria-id').value = categoria?.id || '';
@@ -251,24 +233,19 @@ function abrirCategoria(categoria = null) {
   $('categoria-cor').value = categoria?.cor || '#71717a';
   abrirModal('modal-categoria');
 }
-
 $('seletor-mes').addEventListener('change', (e) => {
   state.mes = Number(e.target.value);
   carregarTudo();
 });
-
 $('seletor-ano').addEventListener('change', (e) => {
   state.ano = Number(e.target.value);
   carregarTudo();
 });
-
 $('btn-novo-movimento').addEventListener('click', () => abrirMovimento());
 $('btn-nova-categoria').addEventListener('click', () => abrirCategoria());
-
 document.querySelectorAll('[data-fechar-modal]').forEach((btn) => {
   btn.addEventListener('click', () => fecharModal(btn.dataset.fecharModal));
 });
-
 $('form-movimento').addEventListener('submit', async (e) => {
   e.preventDefault();
   const id = $('movimento-id').value;
@@ -279,7 +256,6 @@ $('form-movimento').addEventListener('submit', async (e) => {
     tipo: $('movimento-tipo').value,
     categoria_id: $('movimento-categoria').value || null,
   };
-
   try {
     await api(`${API}/movimentos.php`, {
       method: id ? 'PUT' : 'POST',
@@ -292,7 +268,6 @@ $('form-movimento').addEventListener('submit', async (e) => {
     toast(erro.message, true);
   }
 });
-
 $('form-categoria').addEventListener('submit', async (e) => {
   e.preventDefault();
   const id = $('categoria-id').value;
@@ -300,7 +275,6 @@ $('form-categoria').addEventListener('submit', async (e) => {
     nome: $('categoria-nome').value.trim(),
     cor: $('categoria-cor').value,
   };
-
   try {
     await api(`${API}/categorias.php`, {
       method: id ? 'PUT' : 'POST',
@@ -313,16 +287,13 @@ $('form-categoria').addEventListener('submit', async (e) => {
     toast(erro.message, true);
   }
 });
-
 $('tabela-movimentos').addEventListener('click', async (e) => {
   const editar = e.target.closest('[data-editar-movimento]');
   const apagar = e.target.closest('[data-apagar-movimento]');
-
   if (editar) {
     const movimento = state.movimentos.find((m) => Number(m.id) === Number(editar.dataset.editarMovimento));
     if (movimento) abrirMovimento(movimento);
   }
-
   if (apagar) {
     if (!confirm('Apagar este movimento?')) return;
     try {
@@ -334,16 +305,13 @@ $('tabela-movimentos').addEventListener('click', async (e) => {
     }
   }
 });
-
 $('lista-categorias').addEventListener('click', async (e) => {
   const editar = e.target.closest('[data-editar-categoria]');
   const apagar = e.target.closest('[data-apagar-categoria]');
-
   if (editar) {
     const categoria = state.categorias.find((c) => Number(c.id) === Number(editar.dataset.editarCategoria));
     if (categoria) abrirCategoria(categoria);
   }
-
   if (apagar) {
     if (!confirm('Apagar esta categoria? Os movimentos associados ficam sem categoria.')) return;
     try {
@@ -355,9 +323,7 @@ $('lista-categorias').addEventListener('click', async (e) => {
     }
   }
 });
-
 $('filtro-texto').addEventListener('input', renderMovimentos);
 $('filtro-tipo').addEventListener('change', renderMovimentos);
-
 preencherSeletores();
 carregarTudo();

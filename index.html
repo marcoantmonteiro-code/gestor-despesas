@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt">
-<head>
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Gestor de Despesas</title>
@@ -30,7 +30,6 @@
         Dados guardados em MySQL via PHP.
       </div>
     </aside>
-
     <main class="flex-1 p-4 lg:p-8">
       <header class="flex flex-col xl:flex-row xl:items-end xl:justify-between gap-4 mb-8">
         <div>
@@ -51,7 +50,6 @@
           </button>
         </div>
       </header>
-
       <section id="dashboard" class="space-y-6">
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
           <div class="bg-white rounded-xl border border-zinc-200 p-5 shadow-sm">
@@ -75,7 +73,6 @@
             <p id="kpi-desvio" class="text-2xl font-semibold mt-2">0,00 €</p>
           </div>
         </div>
-
         <div class="grid grid-cols-1 xl:grid-cols-5 gap-6">
           <div class="xl:col-span-2 bg-white rounded-xl border border-zinc-200 p-5 shadow-sm">
             <div class="flex items-center justify-between mb-4">
@@ -97,7 +94,6 @@
           </div>
         </div>
       </section>
-
       <section id="movimentos" class="mt-10">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
           <div>
@@ -105,7 +101,7 @@
             <p class="text-sm text-zinc-500">Entradas e saídas do mês selecionado.</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <input id="filtro-texto" type="search" placeholder="Pesquisar descrição..." class="bg-white border border-zinc-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <input id="filtro-texto" type="search" placeholder="Pesquisar descrição ou categoria..." aria-label="Pesquisar descrição ou categoria" class="bg-white border border-zinc-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
             <select id="filtro-tipo" class="bg-white border border-zinc-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
               <option value="">Todos os tipos</option>
               <option value="entrada">Entradas</option>
@@ -113,7 +109,6 @@
             </select>
           </div>
         </div>
-
         <div class="bg-white rounded-xl border border-zinc-200 shadow-sm overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-sm">
@@ -128,6 +123,13 @@
                 </tr>
               </thead>
               <tbody id="tabela-movimentos" class="divide-y divide-zinc-100"></tbody>
+              <tfoot class="bg-zinc-50 border-t-2 border-zinc-200">
+                <tr>
+                  <th colspan="4" scope="row" class="px-5 py-3 text-right font-semibold text-zinc-700">Total dos movimentos apresentados</th>
+                  <td id="total-movimentos" aria-live="polite" class="px-5 py-3 text-right font-semibold text-zinc-600 whitespace-nowrap">0,00 €</td>
+                  <td class="px-5 py-3"></td>
+                </tr>
+              </tfoot>
             </table>
           </div>
           <div id="tabela-vazia" class="hidden p-8 text-center text-zinc-500">
@@ -135,7 +137,6 @@
           </div>
         </div>
       </section>
-
       <section id="categorias" class="mt-10 mb-16">
         <div class="flex items-center justify-between mb-4">
           <div>
@@ -150,7 +151,6 @@
       </section>
     </main>
   </div>
-
   <div id="modal-movimento" class="hidden fixed inset-0 z-50 bg-zinc-950/50 p-4">
     <div class="bg-white rounded-xl shadow-xl max-w-lg w-full mx-auto mt-10 p-6">
       <div class="flex items-center justify-between mb-5">
@@ -195,7 +195,6 @@
       </form>
     </div>
   </div>
-
   <div id="modal-categoria" class="hidden fixed inset-0 z-50 bg-zinc-950/50 p-4">
     <div class="bg-white rounded-xl shadow-xl max-w-md w-full mx-auto mt-16 p-6">
       <div class="flex items-center justify-between mb-5">
@@ -219,9 +218,7 @@
       </form>
     </div>
   </div>
-
   <div id="toast" class="hidden fixed bottom-5 right-5 z-[60] bg-zinc-900 text-white px-4 py-3 rounded-lg shadow-lg text-sm"></div>
-
   <script src="assets/app.js"></script>
 </body>
 </html>
